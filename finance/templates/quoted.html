@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block title %}Quoted{% endblock %}
+
+{% block main %}
+    <h2 class="mb-3">Stock Quote</h2>
+    <div class="card mx-auto" style="max-width: 28rem;">
+        <div class="card-body">
+            <h3 class="card-title h4">{{ stock.name }}</h3>
+            <p class="mb-1"><strong>Symbol:</strong> {{ stock.symbol }}</p>
+            <p class="mb-3"><strong>Price:</strong> {{ stock.price | usd }}</p>
+            <a class="btn btn-outline-primary" href="/quote">Quote another</a>
+            <a class="btn btn-primary" href="/buy">Buy shares</a>
+        </div>
+    </div>
+{% endblock %}
