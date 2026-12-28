@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap" rel="stylesheet">
+        <link href="styles.css" rel="stylesheet">
+        <title>Trivia!</title>
+    </head>
+    <body>
+        <div class="header">
+            <h1>Trivia!</h1>
+            <p class="subtitle">Two quick questions. How many can you get right?</p>
+        </div>
+
+        <main class="container">
+            <section class="section" id="part1">
+                <h2>Part 1: Multiple Choice</h2>
+                <hr>
+                <h3>Which planet is known as the Red Planet?</h3>
+                <div class="choices">
+                    <button type="button" class="incorrect">Venus</button>
+                    <button type="button" class="correct">Mars</button>
+                    <button type="button" class="incorrect">Jupiter</button>
+                    <button type="button" class="incorrect">Mercury</button>
+                </div>
+                <p class="feedback" id="feedback1" aria-live="polite"></p>
+            </section>
+
+            <section class="section" id="part2">
+                <h2>Part 2: Free Response</h2>
+                <hr>
+                <h3>What is the chemical symbol for gold?</h3>
+                <div class="response">
+                    <input type="text" id="answer" aria-label="Your answer" placeholder="Type your answer" autocomplete="off">
+                    <button type="button" id="check">Check Answer</button>
+                </div>
+                <p class="feedback" id="feedback2" aria-live="polite"></p>
+            </section>
+        </main>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function ()
+            {
+                const buttons = document.querySelectorAll(".choices button");
+                const feedback1 = document.querySelector("#feedback1");
+
+                for (const button of buttons)
+                {
+                    button.addEventListener("click", function ()
+                    {
+                        if (button.classList.contains("correct"))
+                        {
+                            button.style.backgroundColor = "green";
+                            feedback1.textContent = "Correct!";
+                        }
+                        else
+                        {
+                            button.style.backgroundColor = "red";
+                            feedback1.textContent = "Incorrect";
+                        }
+                    });
+                }
+
+                const input = document.querySelector("#answer");
+                const check = document.querySelector("#check");
+                const feedback2 = document.querySelector("#feedback2");
+
+                function checkAnswer()
+                {
+                    if (input.value.trim().toLowerCase() === "au")
+                    {
+                        input.style.backgroundColor = "green";
+                        feedback2.textContent = "Correct!";
+                    }
+                    else
+                    {
+                        input.style.backgroundColor = "red";
+                        feedback2.textContent = "Incorrect";
+                    }
+                }
+
+                check.addEventListener("click", checkAnswer);
+                input.addEventListener("keydown", function (event)
+                {
+                    if (event.key === "Enter")
+                    {
+                        checkAnswer();
+                    }
+                });
+            });
+        </script>
+    </body>
+</html>

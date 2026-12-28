@@ -1,0 +1,42 @@
+Homepage specification
+
+Distinct HTML tags used (besides <html>, <head>, <body>, and <title>):
+1. <header> - the top banner that contains the navigation.
+2. <nav> - the Bootstrap navigation bar on every page.
+3. <main> - the main content landmark of each page.
+4. <section> - groups related content on each page.
+5. <h1> - the main title of each page.
+6. <h2> - section headings.
+7. <h3> - titles of the cards and sub-sections.
+8. <p> - paragraphs of text and the quotation.
+9. <a> - links between pages.
+10. <ul> and <li> - navigation, footer links, and hobby lists.
+11. <ol> - the numbered list of learning habits.
+12. <div> - layout containers and Bootstrap components.
+13. <span> - badges, icons, and the navigation toggler icon.
+14. <blockquote> and <footer> - quotations and their attribution.
+15. <strong> and <em> - emphasis inside sentences.
+16. <code> - names of programming languages.
+17. <button> - theme toggle, quotation button, challenge button, and form submit.
+18. <form>, <label>, <input>, and <textarea> - the contact form.
+19. <table>, <thead>, <tbody>, <tr>, <th>, and <td> - the learning snapshot table.
+
+CSS selectors used in styles.css (type, class, and ID selectors):
+1. body - type selector that sets the base font family, line height, and colors.
+2. a - type selector for link emphasis.
+3. .site-header - class selector for the header background and border.
+4. .navbar-brand - class selector for tighter brand letter spacing.
+5. .nav-link and .nav-link.active - class selectors for navigation weight and the current page.
+6. .hero - class selector for the gradient introduction panel.
+7. .page-card and .page-card:hover - class selectors for rounded cards and their lift on hover.
+8. .quote-panel - class selector for the soft background panel.
+9. #quoteText and #quoteAuthor - ID selectors for the quotation text and attribution.
+10. #challengeText and .challenge-text - ID and class selectors for the challenge message.
+11. .site-footer and .site-footer a:hover - class and type selectors for the footer.
+12. @media (max-width: 575.98px) - a responsive media query for small phones.
+
+CSS properties used (among others): font-family, line-height, background-color, color, letter-spacing, font-weight, background, border, border-radius, transition, transform, box-shadow, min-height, font-size, font-style, text-decoration, padding.
+
+JavaScript: I used JavaScript to remember a light or dark color theme with localStorage, to cycle through quotations on the home page, to suggest a random weekend challenge on the hobbies page, and to validate the contact form and display a Bootstrap alert.
+
+Bootstrap: I integrated Bootstrap's responsive navbar with a collapsible mobile menu, its grid and card components, badges, buttons, tables, list groups, progress bars, form controls, spacing utilities, and alert styles.
