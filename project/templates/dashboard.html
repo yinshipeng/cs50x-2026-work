@@ -1,0 +1,159 @@
+{% extends "layout.html" %}
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <p class="eyebrow">Your kitchen, at a glance</p>
+        <h1>What are we cooking?</h1>
+        <p class="lede">Start with what you already have. We’ll point to the meal that makes the most of it.</p>
+    </div>
+    <a class="btn btn-primary btn-arrow" href="{{ url_for('pantry') }}#add-lot">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add to pantry
+    </a>
+</section>
+
+<section class="stat-grid" aria-label="Kitchen summary">
+    <article class="stat-card">
+        <span class="stat-icon sage" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 9h14v10.5H5zM7.5 9V7.5C7.5 5.6 9 4 11 4h2c2 0 3.5 1.6 3.5 3.5V9M9 13.5h6"/></svg>
+        </span>
+        <div><strong class="stat-number">{{ stats.lots }}</strong><span class="stat-label">Pantry lots</span><small>across {{ stats.ingredients }} ingredients</small></div>
+    </article>
+    <article class="stat-card stat-warm">
+        <span class="stat-icon apricot" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        </span>
+        <div><strong class="stat-number">{{ stats.urgent }}</strong><span class="stat-label">Use soon</span><small>{{ 'lot needs' if stats.urgent == 1 else 'lots need' }} a little love</small></div>
+    </article>
+    <article class="stat-card stat-green">
+        <span class="stat-icon leaf" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M19 4C11 4 6 7.5 6 13c0 3 2 5.5 5.5 5.5C17 18.5 19 12 19 4ZM5 20c2-6 6-9.5 11-11"/></svg>
+        </span>
+        <div><strong class="stat-number">{{ stats.ready }}</strong><span class="stat-label">Ready to cook</span><small>of {{ recipes|length }} recipes in your cookbook</small></div>
+    </article>
+    <article class="stat-card stat-plum">
+        <span class="stat-icon butter" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8 14h3M8 17h6"/></svg>
+        </span>
+        <div><strong class="stat-number">{{ stats.planned }}</strong><span class="stat-label">Meals planned</span><small>{{ stats.cooked }} cooked so far</small></div>
+    </article>
+</section>
+
+<div class="dashboard-grid">
+    <div class="dashboard-main">
+        {% if featured %}
+        <article class="feature-card">
+            <div class="feature-orb orb-one" aria-hidden="true"></div>
+            <div class="feature-orb orb-two" aria-hidden="true"></div>
+            <div class="feature-copy">
+                <div class="feature-kicker"><span class="spark">✦</span> Tonight’s best match</div>
+                <h2>{{ featured.title }}</h2>
+                <p class="feature-tagline">{{ featured.tagline }}</p>
+                <div class="feature-meta">
+                    <span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                        {{ featured.minutes }} min
+                    </span>
+                    <span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2"/><path d="M5.5 19c.8-3.2 3.2-5 6.5-5s5.7 1.8 6.5 5"/></svg>
+                        Serves {{ featured.servings }}
+                    </span>
+                    <span class="feature-ready"><i></i>{{ featured.badge }}</span>
+                </div>
+                <div class="feature-actions">
+                    <a class="btn btn-gold" href="{{ url_for('recipe_detail', slug=featured.slug) }}">View recipe <span aria-hidden="true">→</span></a>
+                    <p>100% match{% if featured.uses_soon %} · rescues {{ featured.uses_soon }} soon-to-expire ingredient{{ 's' if featured.uses_soon != 1 }}{% endif %}</p>
+                </div>
+            </div>
+            <div class="feature-art" aria-hidden="true">
+                <svg viewBox="0 0 360 360">
+                    <defs>
+                        <linearGradient id="skillet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD778"/><stop offset="1" stop-color="#E9A63A"/></linearGradient>
+                        <radialGradient id="eggGold" cx="40%" cy="35%" r="80%"><stop offset="0" stop-color="#FFE08C"/><stop offset="1" stop-color="#F0B647"/></radialGradient>
+                    </defs>
+                    <circle cx="192" cy="184" r="148" fill="#0E2B25" opacity=".35"/>
+                    <circle cx="180" cy="174" r="145" fill="#FFF9ED"/>
+                    <circle cx="180" cy="174" r="124" fill="#F3E8D3"/>
+                    <circle cx="180" cy="174" r="103" fill="url(#skillet)"/>
+                    <g stroke="#D8922F" stroke-width="2" opacity=".45"><path d="M180 174 93 135M180 174l95-52M180 174l40 87M180 174l-71 75"/></g>
+                    <g fill="#5A8D62"><ellipse cx="125" cy="148" rx="15" ry="8" transform="rotate(-25 125 148)"/><ellipse cx="217" cy="205" rx="17" ry="8" transform="rotate(32 217 205)"/><ellipse cx="180" cy="115" rx="15" ry="7" transform="rotate(-8 180 115)"/><ellipse cx="137" cy="209" rx="12" ry="7" transform="rotate(20 137 209)"/></g>
+                    <g fill="#E6644D"><circle cx="222" cy="139" r="12"/><circle cx="111" cy="183" r="9"/><circle cx="193" cy="232" r="10"/><circle cx="165" cy="162" r="6"/></g>
+                    <g fill="#FFF1B8" opacity=".9"><circle cx="222" cy="136" r="3.5"/><circle cx="188" cy="232" r="3"/><circle cx="109" cy="181" r="2.5"/></g>
+                    <g fill="#FBE7B2"><circle cx="96" cy="92" r="3"/><circle cx="301" cy="255" r="4"/><circle cx="322" cy="90" r="2.5"/><circle cx="55" cy="220" r="3"/></g>
+                    <path d="M305 116c15 6 25 17 28 32" fill="none" stroke="#F6D27C" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+                    <path d="M307 184c20 2 35 12 44 28" fill="none" stroke="#F6D27C" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+                    <path d="M62 278c-10 2-18 8-24 17" fill="none" stroke="#A9D18A" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+                </svg>
+            </div>
+        </article>
+        {% else %}
+        <article class="empty-card"><h2>Your cookbook is waiting.</h2><p>Load the demo kitchen with <code>python seed_data.py</code>.</p></article>
+        {% endif %}
+
+        {% if picks|length > 1 %}
+        <div class="section-head">
+            <div><p class="eyebrow">More good ideas</p><h2>From your pantry, right now</h2></div>
+            <a class="text-link" href="{{ url_for('recipes') }}">All recipes <span>→</span></a>
+        </div>
+        <div class="pick-grid">
+            {% for recipe in picks[1:] %}
+            <article class="mini-card">
+                <div class="mini-art art-{{ loop.index0 }}"><span aria-hidden="true">{{ recipe.emoji }}</span></div>
+                <div class="mini-copy">
+                    <span class="badge badge-{{ recipe.badge_class }}">{{ recipe.badge }}</span>
+                    <h3><a href="{{ url_for('recipe_detail', slug=recipe.slug) }}">{{ recipe.title }}</a></h3>
+                    <p>{{ recipe.tagline }}</p>
+                    <div class="mini-foot"><span>{{ recipe.minutes }} min · serves {{ recipe.servings }}</span><span class="mini-arrow" aria-hidden="true">→</span></div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <aside class="dashboard-side">
+        <section class="panel urgent-panel">
+            <div class="panel-head">
+                <div><p class="eyebrow">Small nudge</p><h2>Use it soon</h2></div>
+                <span class="count-bubble">{{ urgent|length }}</span>
+            </div>
+            {% if urgent %}
+            <div class="urgent-list">
+                {% for lot in urgent %}
+                <div class="urgent-row">
+                    <span class="food-dot dot-{{ loop.index0 % 4 }}">{{ lot.name[0] }}</span>
+                    <div class="urgent-copy"><strong>{{ lot.name }}</strong><small>{{ lot.quantity|qty }} {{ lot.unit }} · best before {{ lot.expiry_label }}</small></div>
+                    <span class="pill pill-{{ lot.tone }}">{{ lot.label }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <p class="panel-note"><span aria-hidden="true">💡</span> The recipes below still make room for them.</p>
+            {% else %}
+            <div class="calm-state"><span aria-hidden="true">🌿</span><p>Nothing is rushing you. Your pantry is in its calm era.</p></div>
+            {% endif %}
+        </section>
+
+        <section class="panel plan-panel">
+            <div class="panel-head">
+                <div><p class="eyebrow">No scramble</p><h2>Coming up</h2></div>
+                <a class="icon-link" href="{{ url_for('plan') }}" aria-label="Open meal plan">→</a>
+            </div>
+            {% if plan %}
+            <div class="plan-mini-list">
+                {% for entry in plan %}
+                <a class="plan-mini" href="{{ url_for('recipe_detail', slug=entry.slug) }}">
+                    <span class="date-cube"><small>{{ entry.day_label[:3] if entry.day_label not in ['Today','Tomorrow'] else entry.day_label[:3] }}</small><strong>{{ entry.planned_for[8:10]|int }}</strong></span>
+                    <span><strong>{{ entry.title }}</strong><small>{{ entry.day_label }} · {{ entry.minutes }} min</small></span>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="calm-state"><span aria-hidden="true">🗓️</span><p>No meals planned yet. A little planning makes for a calmer week.</p></div>
+            {% endif %}
+            <a class="btn btn-soft btn-full" href="{{ url_for('plan') }}">Plan a meal</a>
+        </section>
+    </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block title %}Cookbook{% endblock %}
+
+{% block content %}
+<section class="page-head cookbook-head">
+    <div>
+        <p class="eyebrow">The PantryPilot cookbook</p>
+        <h1>Recipes that meet your pantry.</h1>
+        <p class="lede">Each dish is scored against the food you actually have. Ready meals rise to the top; the ones that rescue expiring ingredients rise even higher.</p>
+    </div>
+</section>
+
+<div class="filter-row" role="group" aria-label="Filter recipes">
+    <button class="filter-chip active" type="button" data-filter="all">All recipes <span>{{ recipes|length }}</span></button>
+    <button class="filter-chip" type="button" data-filter="ready">Ready now <span>{{ recipes|selectattr('ready')|list|length }}</span></button>
+    <button class="filter-chip" type="button" data-filter="rescue">Rescue picks <span>{{ recipes|selectattr('badge_class', 'equalto', 'rescue')|list|length }}</span></button>
+    <button class="filter-chip" type="button" data-filter="almost">Almost there <span>{{ recipes|selectattr('missing_count', 'equalto', 1)|list|length }}</span></button>
+    <p class="filter-status" id="recipe-filter-status" aria-live="polite">Showing all {{ recipes|length }} recipes</p>
+</div>
+
+<div class="recipe-grid" id="recipe-grid">
+    {% for recipe in recipes %}
+    <article class="recipe-card" data-ready="{{ 'true' if recipe.ready else 'false' }}" data-rescue="{{ 'true' if recipe.badge_class == 'rescue' else 'false' }}" data-almost="{{ 'true' if recipe.missing_count == 1 else 'false' }}">
+        <a class="recipe-art art-{{ loop.index0 % 6 }}" href="{{ url_for('recipe_detail', slug=recipe.slug) }}" aria-label="View {{ recipe.title }}">
+            <span class="art-halo" aria-hidden="true"></span>
+            <span class="art-dish" aria-hidden="true"><span>{{ recipe.emoji }}</span></span>
+            {% if recipe.uses_soon %}<span class="soon-flag"><i></i>Uses {{ recipe.uses_soon }} urgent</span>{% endif %}
+        </a>
+        <div class="recipe-body">
+            <div class="recipe-topline">
+                <span class="badge badge-{{ recipe.badge_class }}">{{ recipe.badge }}</span>
+                <span class="recipe-time">{{ recipe.minutes }} min · serves {{ recipe.servings }}</span>
+            </div>
+            <h2><a href="{{ url_for('recipe_detail', slug=recipe.slug) }}">{{ recipe.title }}</a></h2>
+            <p class="recipe-tagline">{{ recipe.tagline }}</p>
+            <div class="match-row"><span>Pantry match</span><strong>{{ recipe.coverage_pct }}%</strong></div>
+            <div class="progress" role="img" aria-label="{{ recipe.coverage_pct }} percent pantry match"><span style="width: {{ recipe.coverage_pct }}%"></span></div>
+            <div class="recipe-foot">
+                {% if recipe.ready %}
+                    <span class="have-note"><i>✓</i> Everything on hand</span>
+                {% else %}
+                    <span class="need-note">Missing {{ recipe.missing[0].shortfall|qty }} {{ recipe.missing[0].unit }} {{ recipe.missing[0].name }}{% if recipe.missing_count > 1 %} + {{ recipe.missing_count - 1 }} more{% endif %}</span>
+                {% endif %}
+                <a class="round-link" href="{{ url_for('recipe_detail', slug=recipe.slug) }}" aria-label="Open {{ recipe.title }}">→</a>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+<p class="empty-inline" id="recipe-empty" hidden><span aria-hidden="true">🍽️</span><strong>No recipes in this view.</strong>Try another filter.</p>
+{% endblock %}

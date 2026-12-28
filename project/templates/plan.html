@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+{% block title %}Meal plan{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <p class="eyebrow">Meal plan</p>
+        <h1>A gentler plan for the week.</h1>
+        <p class="lede">Choose a few meals you’re excited about. Planning is just a promise for later — your pantry only changes when you actually cook.</p>
+    </div>
+    <div class="head-chips"><span><strong>{{ plan|length }}</strong> upcoming meal{{ 's' if plan|length != 1 }}</span></div>
+</section>
+
+<div class="plan-grid">
+    <section class="panel plan-card">
+        <div class="panel-head">
+            <div><p class="eyebrow">On the horizon</p><h2>Upcoming meals</h2></div>
+            <span class="leaf-stamp" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M19 4C11 4 6 7.5 6 13c0 3 2 5.5 5.5 5.5C17 18.5 19 12 19 4ZM5 20c2-6 6-9.5 11-11"/></svg>
+            </span>
+        </div>
+        {% if plan %}
+        <div class="plan-list">
+            {% for entry in plan %}
+            <article class="plan-entry">
+                <span class="date-cube"><small>{{ entry.date_label[:3]|upper }}</small><strong>{{ entry.planned_for[8:10]|int }}</strong></span>
+                <div class="plan-entry-copy">
+                    <div class="plan-tags"><span class="day-tag">{{ entry.day_label }}</span><span class="badge badge-{{ entry.recipe.badge_class }}">{{ entry.recipe.badge }}</span></div>
+                    <h3><a href="{{ url_for('recipe_detail', slug=entry.slug) }}">{{ entry.title }}</a></h3>
+                    <p>{{ entry.minutes }} min · serves {{ entry.servings }} · {{ entry.recipe.coverage_pct }}% pantry match</p>
+                    {% if not entry.recipe.ready %}
+                    <small class="plan-missing">Missing {{ entry.recipe.missing[0].shortfall|qty }} {{ entry.recipe.missing[0].unit }} {{ entry.recipe.missing[0].name }}{% if entry.recipe.missing_count > 1 %} and {{ entry.recipe.missing_count - 1 }} more{% endif %}</small>
+                    {% endif %}
+                </div>
+                <div class="plan-actions">
+                    <a class="round-link" href="{{ url_for('recipe_detail', slug=entry.slug) }}" aria-label="Open {{ entry.title }}">→</a>
+                    <form method="post" action="{{ url_for('plan_delete', entry_id=entry.id) }}" data-confirm="Remove {{ entry.title }} from your meal plan?">
+                        <button class="icon-btn" type="submit" title="Remove from plan" aria-label="Remove {{ entry.title }} from plan">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4.8h6V7M7.5 7l.8 12h7.4l.8-12M10 10.5v5M14 10.5v5"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        <div class="plan-foot"><span aria-hidden="true">🌿</span> A plan is a guide, not a contract. Swap meals whenever life happens.</div>
+        {% else %}
+        <div class="empty-inline"><span aria-hidden="true">🗓️</span><h3>Your week is wide open.</h3><p>Add a meal from the form and it will appear here.</p></div>
+        {% endif %}
+    </section>
+
+    <aside class="side-stack">
+        <section class="panel form-card">
+            <p class="eyebrow">Something to look forward to</p>
+            <h2>Plan a meal</h2>
+            <p class="form-intro">Pick a recipe and the day you’d like to make it.</p>
+            <form method="post" action="{{ url_for('plan_add') }}" class="stack-form">
+                <div class="field">
+                    <label for="plan-recipe">Recipe</label>
+                    <select id="plan-recipe" name="slug" required>
+                        {% for recipe in recipes %}
+                        <option value="{{ recipe.slug }}">{{ recipe.title }}{% if recipe.ready %} · ready now{% else %} · missing {{ recipe.missing_count }}{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="plan-date">Day</label>
+                    <input id="plan-date" name="planned_for" type="date" min="{{ today_iso }}" max="{{ max_plan_date }}" value="{{ default_plan_date }}" required>
+                </div>
+                <button class="btn btn-primary btn-full" type="submit"><span aria-hidden="true">＋</span> Add to meal plan</button>
+            </form>
+        </section>
+        <section class="tip-card">
+            <span class="tip-icon" aria-hidden="true">✦</span>
+            <div><strong>Plans don’t touch your stock.</strong><p>Ingredients are subtracted only when you press “Cook this” on a recipe. That keeps your pantry honest even if plans change.</p></div>
+        </section>
+    </aside>
+</div>
+{% endblock %}

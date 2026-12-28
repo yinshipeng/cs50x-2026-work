@@ -1,0 +1,106 @@
+{% extends "layout.html" %}
+{% block title %}Pantry{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <p class="eyebrow">Pantry</p>
+        <h1>Your pantry, in order.</h1>
+        <p class="lede">Every lot is tracked separately, so the oldest food gets used first. Nothing hides at the back of the shelf.</p>
+    </div>
+    <div class="head-chips" aria-label="Pantry summary">
+        <span><strong>{{ lots|length }}</strong> lots</span>
+        <span><strong>{{ catalog|length }}</strong> ingredients</span>
+        <span class="chip-warm"><strong>{{ lots|selectattr('use_soon')|list|length }}</strong> use soon</span>
+    </div>
+</section>
+
+<div class="pantry-grid">
+    <section class="panel table-panel">
+        <div class="panel-head table-head">
+            <div><p class="eyebrow">Oldest at the top</p><h2>Stock on hand</h2></div>
+            <label class="search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.5 4.5"/></svg>
+                <input type="search" id="pantry-search" placeholder="Filter ingredients…" aria-label="Filter pantry" autocomplete="off">
+            </label>
+        </div>
+        {% if lots %}
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead><tr><th>Ingredient</th><th>Amount</th><th>Best before</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody id="pantry-rows">
+                    {% for lot in lots %}
+                    <tr data-ingredient="{{ lot.name|lower }}">
+                        <td>
+                            <div class="item-cell">
+                                <span class="food-dot dot-{{ loop.index0 % 4 }}" aria-hidden="true">{{ lot.name[0] }}</span>
+                                <div><strong>{{ lot.name }}</strong><small>{{ lot.category }}</small></div>
+                            </div>
+                        </td>
+                        <td><strong class="amount">{{ lot.quantity|qty }}</strong> <span class="unit">{{ lot.unit }}</span></td>
+                        <td><span class="date-text">{{ lot.expiry_label }}</span><span class="pill pill-{{ lot.tone }}">{{ lot.label }}</span></td>
+                        <td class="cell-action">
+                            <form method="post" action="{{ url_for('pantry_delete', lot_id=lot.id) }}" data-confirm="Remove this {{ lot.quantity|qty }} {{ lot.unit }} lot of {{ lot.name }}?">
+                                <button class="icon-btn" type="submit" title="Remove this lot" aria-label="Remove {{ lot.name }} lot expiring {{ lot.expiry_label }}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4.8h6V7M7.5 7l.8 12h7.4l.8-12M10 10.5v5M14 10.5v5"/></svg>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="no-results" id="pantry-no-results" hidden>No ingredients match that filter.</p>
+        </div>
+        <p class="table-foot"><span class="live-dot"></span><span id="pantry-count">{{ lots|length }}</span> lots shown · sorted by earliest date</p>
+        {% else %}
+        <div class="empty-inline"><span aria-hidden="true">🧺</span><h3>Your pantry is empty.</h3><p>Add the first thing you have on hand using the form.</p></div>
+        {% endif %}
+    </section>
+
+    <aside class="side-stack">
+        <section class="panel form-card" id="add-lot">
+            <p class="eyebrow">Quick add</p>
+            <h2>Add a pantry lot</h2>
+            <p class="form-intro">Bought the same ingredient twice? Add it as another lot with its own date.</p>
+            <form method="post" action="{{ url_for('pantry_add') }}" class="stack-form" id="pantry-form">
+                <div class="field">
+                    <label for="pantry-name">Ingredient</label>
+                    <input id="pantry-name" name="name" list="ingredient-options" data-catalog-name placeholder="e.g. Apples" maxlength="60" required autocomplete="off">
+                    <datalist id="ingredient-options">
+                        {% for item in catalog %}<option value="{{ item.name }}" data-category="{{ item.category }}" data-unit="{{ item.unit }}"></option>{% endfor %}
+                    </datalist>
+                    <small class="field-hint" id="ingredient-hint" data-catalog-hint>Start typing to reuse an ingredient’s category and unit.</small>
+                </div>
+                <div class="field">
+                    <label for="pantry-category">Category</label>
+                    <select id="pantry-category" name="category" data-catalog-category required>
+                        {% for c in ['Produce', 'Protein', 'Dairy', 'Grains', 'Pantry'] %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="pantry-quantity">Quantity</label>
+                        <input id="pantry-quantity" name="quantity" type="number" min="1" max="1000000" step="1" placeholder="500" required inputmode="numeric">
+                    </div>
+                    <div class="field unit-field">
+                        <label for="pantry-unit">Unit</label>
+                        <select id="pantry-unit" name="unit" data-catalog-unit required>
+                            {% for u in ['g', 'ml', 'pcs'] %}<option value="{{ u }}">{{ u }}</option>{% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="pantry-expiry">Best before</label>
+                    <input id="pantry-expiry" name="expires_on" type="date" min="{{ today_iso }}" value="{{ default_expiry }}" required>
+                </div>
+                <button class="btn btn-primary btn-full" type="submit"><span aria-hidden="true">＋</span> Add to pantry</button>
+            </form>
+        </section>
+        <section class="tip-card">
+            <span class="tip-icon" aria-hidden="true">✦</span>
+            <div><strong>Why separate lots?</strong><p>Two cartons of milk can expire on different days. Keeping lots apart lets PantryPilot pour the older one first.</p></div>
+        </section>
+    </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "layout.html" %}
+{% block title %}{{ recipe.title }}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('recipes') }}"><span aria-hidden="true">←</span> Back to cookbook</a>
+<section class="detail-hero art-{{ (recipe.id - 1) % 6 }}">
+    <div class="detail-copy">
+        <div class="detail-badges">
+            <span class="badge badge-{{ recipe.badge_class }}">{{ recipe.badge }}</span>
+            <span class="soft-pill">{{ recipe.difficulty }}</span>
+        </div>
+        <h1>{{ recipe.title }}</h1>
+        <p class="detail-tagline">{{ recipe.tagline }}</p>
+        <p class="detail-description">{{ recipe.description }}</p>
+        <div class="detail-facts">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><strong>{{ recipe.minutes }} min</strong> total</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2"/><path d="M5.5 19c.8-3.2 3.2-5 6.5-5s5.7 1.8 6.5 5"/></svg><strong>Serves {{ recipe.servings }}</strong></span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v15H6zM9 8.5h6M9 12h6M9 15.5h3"/></svg><strong>{{ recipe.requirements|length }} ingredients</strong></span>
+        </div>
+    </div>
+    <div class="detail-art" aria-hidden="true">
+        <span class="detail-halo"></span>
+        <span class="detail-dish"><span>{{ recipe.emoji }}</span></span>
+        <span class="art-speck s1"></span><span class="art-speck s2"></span><span class="art-speck s3"></span><span class="art-speck s4"></span>
+    </div>
+</section>
+
+<div class="detail-grid">
+    <section class="panel method-card">
+        <div class="panel-head">
+            <div><p class="eyebrow">Step by step</p><h2>Method</h2></div>
+            <span class="soft-count">{{ recipe.steps|length }} steps</span>
+        </div>
+        <ol class="steps">
+            {% for step in recipe.steps %}
+            <li>
+                <span class="step-num">{{ '%02d'|format(loop.index) }}</span>
+                <p>{{ step }}</p>
+            </li>
+            {% endfor %}
+        </ol>
+        <div class="method-note"><span aria-hidden="true">✦</span><p>No exact amounts for herbs or seasoning? Trust your taste. PantryPilot tracks only the ingredients it needs to subtract from your pantry.</p></div>
+    </section>
+
+    <aside class="detail-side">
+        <section class="panel match-card">
+            <div class="match-top">
+                <div class="match-ring" style="--pct: {{ recipe.coverage_pct * 3.6 }}deg" role="img" aria-label="{{ recipe.coverage_pct }} percent pantry match">
+                    <div><strong>{{ recipe.coverage_pct }}%</strong><small>match</small></div>
+                </div>
+                <div class="match-copy">
+                    <span class="badge badge-{{ recipe.badge_class }}">{{ recipe.badge }}</span>
+                    <h2>{% if recipe.ready %}You have everything.{% else %}Almost within reach.{% endif %}</h2>
+                </div>
+            </div>
+            {% if recipe.uses_soon %}
+            <div class="soon-callout"><span aria-hidden="true">⏳</span><p>This recipe makes use of <strong>{{ recipe.uses_soon }} ingredient{{ 's' if recipe.uses_soon != 1 }}</strong> that should be eaten soon.</p></div>
+            {% endif %}
+            <h3 class="check-title">From your pantry</h3>
+            <ul class="ingredient-check">
+                {% for req in recipe.requirements %}
+                <li class="{{ 'ok' if req.enabled else 'short' }}">
+                    <span class="check-mark" aria-hidden="true">{{ '✓' if req.enabled else '!' }}</span>
+                    <span class="ing-name">{{ req.name }}{% if req.soon_qty > 0 %}<i title="Uses stock that expires soon">soon</i>{% endif %}</span>
+                    <span class="ing-amount">{{ req.need|qty }} {{ req.unit }}</span>
+                    <small>{% if req.enabled %}Ready in your kitchen{% else %}Short {{ req.shortfall|qty }} {{ req.unit }}{% endif %}</small>
+                </li>
+                {% endfor %}
+            </ul>
+            {% if recipe.ready %}
+            <form method="post" action="{{ url_for('recipe_cook', slug=recipe.slug) }}">
+                <button class="btn btn-primary btn-cook btn-full" type="submit"><span>Cook this</span><span aria-hidden="true">→</span></button>
+            </form>
+            <p class="action-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5"/><path d="M12 7.5v4.5l3 2"/></svg>Your pantry is updated automatically, using the oldest lots first.</p>
+            {% else %}
+            <form method="post" action="{{ url_for('recipe_shop', slug=recipe.slug) }}">
+                <button class="btn btn-gold btn-cook btn-full" type="submit"><span aria-hidden="true">＋</span><span>Add {{ recipe.missing_count }} missing item{{ 's' if recipe.missing_count != 1 }} to my list</span></button>
+            </form>
+            <p class="action-note">Just the shortfall is added, so you never over-buy what is already on the shelf.</p>
+            {% endif %}
+        </section>
+    </aside>
+</div>
+{% endblock %}

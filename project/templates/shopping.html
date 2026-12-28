@@ -1,0 +1,117 @@
+{% extends "layout.html" %}
+{% block title %}Shopping list{% endblock %}
+
+{% block content %}
+{% set checked_count = items|selectattr('checked')|list|length %}
+<section class="page-head">
+    <div>
+        <p class="eyebrow">Shopping list</p>
+        <h1>Buy only what you need.</h1>
+        <p class="lede">Missing ingredients land here as exact shortfalls. Tick them off at the shop, then add them straight into your pantry.</p>
+    </div>
+    <div class="head-chips">
+        <span><strong>{{ items|length }}</strong> to buy</span>
+        {% if checked_count %}<span class="chip-green"><strong>{{ checked_count }}</strong> in basket</span>{% endif %}
+    </div>
+</section>
+
+<div class="shopping-grid">
+    <section class="panel shopping-card">
+        <div class="panel-head">
+            <div><p class="eyebrow">Your basket</p><h2>What’s missing?</h2></div>
+            {% if items %}<span class="count-bubble count-green">{{ items|length }}</span>{% endif %}
+        </div>
+        {% if items %}
+        <div class="shopping-list">
+            {% for item in items %}
+            <div class="shopping-row {{ 'is-checked' if item.checked }}">
+                <form method="post" action="{{ url_for('shopping_toggle', item_id=item.id) }}" class="check-form">
+                    <button class="check-button" type="submit" aria-pressed="{{ 'true' if item.checked else 'false' }}" aria-label="{{ 'Move ' ~ item.name ~ ' back to the list' if item.checked else 'Tick off ' ~ item.name }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                    </button>
+                </form>
+                <div class="shop-copy">
+                    <strong>{{ item.name }}</strong>
+                    <small>{{ item.category }}{% if item.checked %} · in your basket{% endif %}</small>
+                </div>
+                <div class="shop-qty"><strong>{{ item.quantity|qty }}</strong><span>{{ item.unit }}</span></div>
+                <div class="shop-date">
+                    {% if item.checked %}
+                    <label class="expiry-inline">
+                        <span>Best before</span>
+                        <input type="date" name="expires_{{ item.id }}" form="receive-form" value="{{ default_expiry }}" min="{{ today_iso }}" required aria-label="Best-before date for {{ item.name }}">
+                    </label>
+                    {% endif %}
+                </div>
+                <form method="post" action="{{ url_for('shopping_delete', item_id=item.id) }}" class="shop-delete">
+                    <button class="icon-btn" type="submit" title="Remove from list" aria-label="Remove {{ item.name }} from shopping list">×</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="receive-bar">
+            <div class="receive-copy">
+                <span class="receive-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 9.5 12 4l8 5.5v9.5H4zM8 19v-6h8v6M12 4v5M9.8 7l2.2 2 2.2-2"/></svg>
+                </span>
+                <div><strong>Back from the shops?</strong><p>Tick what you bought and set a use-by date. Then bring it home to your pantry.</p></div>
+            </div>
+            <form method="post" action="{{ url_for('shopping_receive') }}" id="receive-form">
+                <button class="btn btn-primary btn-arrow" type="submit" {{ 'disabled' if checked_count == 0 }}>
+                    Move checked to pantry
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+            </form>
+        </div>
+        {% else %}
+        <div class="empty-pretty">
+            <div class="empty-basket" aria-hidden="true"><span>🧺</span></div>
+            <h3>Nothing to buy. Lovely.</h3>
+            <p>When a recipe needs a top-up, use “Add missing items to my list” and only the shortfall will appear here.</p>
+            <a class="btn btn-soft" href="{{ url_for('recipes') }}">Browse recipes</a>
+        </div>
+        {% endif %}
+    </section>
+
+    <aside class="side-stack">
+        <section class="panel form-card">
+            <p class="eyebrow">Need something else?</p>
+            <h2>Add to your list</h2>
+            <p class="form-intro">For anything the recipes didn’t mention — coffee, maybe.</p>
+            <form method="post" action="{{ url_for('shopping_add') }}" class="stack-form" data-catalog-form>
+                <div class="field">
+                    <label for="shop-name">Ingredient</label>
+                    <input id="shop-name" name="name" list="shop-ingredient-options" data-catalog-name placeholder="e.g. Coffee" maxlength="60" required autocomplete="off">
+                    <datalist id="shop-ingredient-options">
+                        {% for item in catalog %}<option value="{{ item.name }}" data-category="{{ item.category }}" data-unit="{{ item.unit }}"></option>{% endfor %}
+                    </datalist>
+                    <small class="field-hint" data-catalog-hint>Existing ingredients keep their usual category and unit.</small>
+                </div>
+                <div class="field">
+                    <label for="shop-category">Category</label>
+                    <select id="shop-category" name="category" data-catalog-category required>
+                        {% for c in ['Produce', 'Protein', 'Dairy', 'Grains', 'Pantry'] %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="shop-quantity">Quantity</label>
+                        <input id="shop-quantity" name="quantity" type="number" min="1" max="1000000" step="1" placeholder="250" required inputmode="numeric">
+                    </div>
+                    <div class="field unit-field">
+                        <label for="shop-unit">Unit</label>
+                        <select id="shop-unit" name="unit" data-catalog-unit required>
+                            {% for u in ['g', 'ml', 'pcs'] %}<option value="{{ u }}">{{ u }}</option>{% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-full" type="submit"><span aria-hidden="true">＋</span> Add to shopping list</button>
+            </form>
+        </section>
+        <section class="tip-card">
+            <span class="tip-icon" aria-hidden="true">✦</span>
+            <div><strong>Shortfall, not guesswork.</strong><p>Need 180 g of pasta with 100 g at home? PantryPilot adds only the missing 80 g to your list.</p></div>
+        </section>
+    </aside>
+</div>
+{% endblock %}
